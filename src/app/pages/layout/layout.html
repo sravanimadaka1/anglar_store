@@ -1,0 +1,148 @@
+<div class="layout-container" [class.portal-select-mode]="portalMode() === null">
+  
+  @if (portalMode() === null) {
+    <!-- 🏢 PORTAL SELECTION OVERLAY SCREEN -->
+    <div class="portal-selector-overlay">
+      <div class="portal-selector-card">
+        <div class="portal-selector-header">
+          <span class="portal-badge">Workspace Portal</span>
+          <h2>Select Work Portal</h2>
+          <p>Please select a workspace portal to continue your session</p>
+        </div>
+
+        <div class="portal-options-grid">
+          <!-- Option 1: Admin Portal -->
+          <button (click)="selectPortal('admin')" class="btn-portal-card admin-card">
+            <span class="portal-icon">⚙️</span>
+            <h3>Admin Portal</h3>
+            <p>Access full analytics, product catalogs, order logs, and sidebar navigation console.</p>
+          </button>
+
+          <!-- Option 2: Billing Portal -->
+          <button (click)="selectPortal('billing')" class="btn-portal-card billing-card">
+            <span class="portal-icon">🛒</span>
+            <h3>Billing Portal</h3>
+            <p>Direct POS scan terminal. Barcode scanning and cart checkout layout with no sidebar navigation console.</p>
+          </button>
+        </div>
+      </div>
+    </div>
+  } @else {
+    
+    <!-- 1. HEADER (Shared across portals) -->
+    <header class="app-header">
+      <div class="header-brand">
+        <span class="logo-icon">▲</span>
+        <h1>Angular Stores <span class="portal-tag">[{{ portalMode() | uppercase }}]</span></h1>
+      </div>
+      
+      <div class="header-actions">
+        <!-- Switch Portal Action Trigger -->
+        <button (click)="switchPortal()" class="btn-switch-portal" title="Switch Portal">
+          🔄 Switch Portal
+        </button>
+
+        <!-- Dynamic User Profile Info from API -->
+        @if (authService.currentUser(); as user) {
+          <div class="user-profile-badge">
+            <img [src]="user.image" alt="User Avatar" class="user-avatar" />
+            <span class="user-name">{{ user.firstName }} {{ user.lastName }}</span>
+          </div>
+        }
+
+        <!-- Header Cart Icon Button (Only shown in Admin Mode, since Cart is the main view in Billing Mode) -->
+        @if (portalMode() === 'admin') {
+          <button 
+            (click)="selectTab('cart')" 
+            class="btn-header-cart" 
+            [class.active]="cartService.activeTab() === 'cart'"
+            title="View Cart">
+            <span class="cart-icon-symbol">🛒</span>
+            @if (cartService.activeCart(); as cart) {
+              @if (cart.totalQuantity > 0) {
+                <span class="header-cart-badge">{{ cart.totalQuantity }}</span>
+              }
+            }
+          </button>
+        }
+
+        <!-- Theme Switcher Slide Toggle -->
+        <button 
+          (click)="toggleTheme()" 
+          class="btn-theme-switch" 
+          [class.dark]="isDarkMode()" 
+          title="Toggle Light/Dark Theme">
+          <span class="toggle-knob">
+            @if (isDarkMode()) { ☀️ } @else { 🌙 }
+          </span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. BODY CONTENT (Sidebar + Dynamic Tab viewports) -->
+    <div class="layout-body">
+      
+      <!-- SIDEBAR - ONLY visible in Admin Mode -->
+      @if (portalMode() === 'admin') {
+        <aside class="app-sidebar">
+          <nav class="sidebar-nav">
+            <button 
+              (click)="selectTab('products')" 
+              [class.active]="cartService.activeTab() === 'products'" 
+              class="nav-tab-btn">
+              <span class="link-icon">🛍️</span>
+              <span class="link-label">Products Catalog</span>
+            </button>
+            <button 
+              (click)="selectTab('orders')" 
+              [class.active]="cartService.activeTab() === 'orders'" 
+              class="nav-tab-btn">
+              <span class="link-icon">📜</span>
+              <span class="link-label">Order History</span>
+            </button>
+          </nav>
+          
+          <!-- Global Logout Button in the Sidebar Footer -->
+          <div class="sidebar-footer">
+            <button class="btn-sidebar-logout" (click)="logout()">
+              Logout
+            </button>
+          </div>
+        </aside>
+      }
+
+      <!-- CONTENT PANES -->
+      <!-- In Billing Mode: only allow cart and checkout views, with full-width layout (no sidebar space) -->
+      <main class="app-content" [class.full-width]="portalMode() === 'billing'">
+        @if (portalMode() === 'admin') {
+    
+          @if (cartService.activeTab() === 'products') { <app-products></app-products> }
+          @if (cartService.activeTab() === 'cart') { <app-cart></app-cart> }
+          @if (cartService.activeTab() === 'checkout') { <app-checkout></app-checkout> }
+          @if (cartService.activeTab() === 'orders') { <app-orders></app-orders> }
+        } @else {
+          <!-- Billing Mode Content (Shopping Cart by default, Checkout if proceeding) -->
+          @if (cartService.activeTab() === 'checkout') {
+            <app-checkout></app-checkout>
+          } @else {
+            <app-cart></app-cart>
+          }
+        }
+      </main>
+
+    </div>
+
+    <!-- 3. FOOTER -->
+    <footer class="app-footer">
+      <!-- Footer Logout Button (Needed in Billing Mode since sidebar logout is hidden) -->
+      @if (portalMode() === 'billing') {
+        <button class="btn-footer-logout" (click)="logout()" title="Logout Session">
+          Logout
+        </button>
+      }
+      <p>&copy; 2026 Angular Studio. Portal: {{ portalMode() | uppercase }}.</p>
+    </footer>
+
+  }
+
+</div>

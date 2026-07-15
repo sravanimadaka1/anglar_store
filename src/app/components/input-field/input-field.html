@@ -1,0 +1,13 @@
+<div class="common-form-field">
+  @if (label()) {
+    <label [for]="id()">{{ label() }}</label>
+  }
+  <input 
+    [id]="id()" 
+    [type]="type()" 
+    [placeholder]="placeholder()" 
+    [required]="required()"
+    [ngModel]="value()" 
+    (ngModelChange)="value.set($event)" 
+    class="common-input-field" />
+</div>

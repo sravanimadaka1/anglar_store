@@ -1,0 +1,12 @@
+<div class="search-input-wrapper">
+  <span class="search-icon">🔍</span>
+  <input 
+    type="text" 
+    [placeholder]="placeholder()" 
+    [ngModel]="value()" 
+    (ngModelChange)="value.set($event)" 
+    class="search-input" />
+  @if (value().length > 0) {
+    <button type="button" class="btn-clear" (click)="clear()" title="Clear search">✕</button>
+  }
+</div>

@@ -1,0 +1,62 @@
+<div class="orders-container">
+  <div class="orders-header">
+    <h2>Billing Order History</h2>
+    <p>Review and track your cloud-persisted receipts and invoices</p>
+  </div>
+
+  <!-- Common Search Bar for Orders (locally filtering computed lists) -->
+  <div class="search-container">
+    <app-search-bar [(value)]="orderSearchQuery" placeholder="Search orders (by ID, address, payment mode, product)..."></app-search-bar>
+  </div>
+
+  @if (filteredOrders().length === 0) {
+    <div class="empty-history-box">
+      <span class="empty-icon">📜</span>
+      <h3>No orders found</h3>
+      <p>
+        @if (orderSearchQuery().length > 0) {
+          No orders matched your search criteria. Try a different query term!
+        } @else {
+          You haven't placed any orders yet. Go to the Products page to start shopping!
+        }
+      </p>
+    </div>
+  } @else {
+    <div class="orders-history-list">
+      @for (order of filteredOrders(); track order.orderId) {
+        <div class="order-history-card">
+          <!-- Header: Order ref & date details -->
+          <div class="order-card-header">
+            <div class="order-ref-info">
+              <span class="order-ref-label">Billing Order ID</span>
+              <span class="order-ref-val"><code>{{ order.orderId }}</code></span>
+            </div>
+            <div class="order-date-info">
+              <span class="order-date-val">{{ order.timestamp | date:'medium' }}</span>
+              <span class="order-status-badge">PAID</span>
+            </div>
+          </div>
+
+          <!-- Body: Items purchased tags & payment totals -->
+          <div class="order-card-body">
+            <div class="order-card-products">
+              @for (item of order.products; track item.id) {
+                <span class="order-item-badge" title="{{ item.title }}">
+                  {{ item.title }} <span class="qty-badge">x{{ item.quantity }}</span>
+                </span>
+              }
+            </div>
+            
+            <div class="order-card-billing">
+              <span class="billing-address-lbl">Shipped to: {{ order.shippingAddress }}</span>
+              <div class="billing-total-sum">
+                <span class="payment-method-lbl">via {{ order.paymentMethod === 'card' ? 'Card' : 'UPI' }}</span>
+                <span class="billing-amount-val">${{ order.amount }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

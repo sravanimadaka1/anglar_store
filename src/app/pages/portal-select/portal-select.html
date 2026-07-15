@@ -1,0 +1,25 @@
+  <div class="portal-selector-overlay">
+      <div class="portal-selector-card">
+        <div class="portal-selector-header">
+          <span class="portal-badge">Workspace Portal</span>
+          <h2>Select Work Portal</h2>
+          <p>Please select a workspace portal to continue your session</p>
+        </div>
+
+        <div class="portal-options-grid">
+          <!-- Option 1: Admin Portal -->
+          <button (click)="selectPortal('admin')" class="btn-portal-card admin-card">
+            <span class="portal-icon">⚙️</span>
+            <h3>Admin Portal</h3>
+            <p>Access full analytics, product catalogs, order logs, and sidebar navigation console.</p>
+          </button>
+
+          <!-- Option 2: Billing Portal -->
+          <button (click)="selectPortal('billing')" class="btn-portal-card billing-card">
+            <span class="portal-icon">🛒</span>
+            <h3>Billing Portal</h3>
+            <p>Direct POS scan terminal. Barcode scanning and cart checkout layout with no sidebar navigation console.</p>
+          </button>
+        </div>
+      </div>
+    </div>

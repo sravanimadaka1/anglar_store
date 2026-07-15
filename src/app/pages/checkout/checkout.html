@@ -1,0 +1,166 @@
+<div class="checkout-container">
+
+  <!-- 1. CHECKOUT SUCCESS SCREEN -->
+  @if (isSuccess()) {
+    <div class="success-card">
+      <div class="success-icon-wrapper">
+        <span class="check-icon">✓</span>
+      </div>
+      <h2>Order Placed Successfully!</h2>
+      <p class="success-desc">Thank you for your purchase. Your payment has been authorized and your order is being processed.</p>
+      
+      <div class="receipt-box">
+        <div class="receipt-row">
+          <span>Billing Order ID</span>
+          <span class="receipt-val"><code>{{ orderId() }}</code></span>
+        </div>
+        <div class="receipt-row">
+          <span>Transaction ID</span>
+          <span class="receipt-val"><code>{{ txnId() }}</code></span>
+        </div>
+        <div class="receipt-row">
+          <span>Status</span>
+          <span class="receipt-val status-badge">PAID</span>
+        </div>
+        <div class="receipt-row">
+          <span>Payment Mode</span>
+          <span class="receipt-val">{{ paymentMethod() === 'card' ? 'Credit / Debit Card' : 'UPI Instant Scan' }}</span>
+        </div>
+      </div>
+
+      <!-- Swapped routerLink redirect trigger for navigateToProducts method -->
+      <button (click)="navigateToProducts()" class="btn-shop-more">Continue Shopping</button>
+    </div>
+  } @else {
+    
+    <!-- 2. CHECKOUT FORMS SCREEN -->
+    <div class="checkout-header">
+      <h2>Secure Checkout</h2>
+      <p>Fill out details to complete your order</p>
+    </div>
+
+    @if (cartService.activeCart(); as cart) {
+      <div class="checkout-grid">
+        
+        <!-- Left Panel: Billing, Shipping, and Payment Details -->
+        <div class="checkout-details-pane">
+          <form (submit)="handlePay($event)" class="checkout-form">
+            
+            <!-- Shipping Card -->
+            <div class="checkout-section-card">
+              <h3>1. Shipping Information</h3>
+              <div class="form-row-group">
+                <app-input-field id="fullName" label="Full Name" [(value)]="name" [required]="true"></app-input-field>
+                <app-input-field id="emailAddr" label="Email Address" type="email" [(value)]="email" [required]="true"></app-input-field>
+                <app-input-field id="deliveryAddr" label="Shipping Address" [(value)]="address" placeholder="e.g. 123 Main St, New York" [required]="true"></app-input-field>
+              </div>
+            </div>
+
+            <!-- Payment Gateway Selector Card -->
+            <div class="checkout-section-card">
+              <h3>2. Payment Method</h3>
+              
+              <div class="payment-tabs">
+                <button 
+                  type="button" 
+                  class="btn-tab" 
+                  [class.active]="paymentMethod() === 'card'"
+                  (click)="selectPaymentMethod('card')">
+                  💳 Credit / Debit Card
+                </button>
+                <button 
+                  type="button" 
+                  class="btn-tab" 
+                  [class.active]="paymentMethod() === 'upi'"
+                  (click)="selectPaymentMethod('upi')">
+                  📲 UPI QR Scan
+                </button>
+              </div>
+
+              <!-- Card Payment Inputs -->
+              @if (paymentMethod() === 'card') {
+                <div class="payment-fields-group">
+                  <app-input-field id="cardNo" label="Card Number" [(value)]="cardNumber" placeholder="0000 0000 0000 0000" [required]="true"></app-input-field>
+                  <div class="form-inline-fields">
+                    <app-input-field id="expiryDate" label="Expiry Date" [(value)]="cardExpiry" placeholder="MM/YY" [required]="true" class="flex-1"></app-input-field>
+                    <app-input-field id="cvvNo" label="CVV" type="password" [(value)]="cardCvv" placeholder="123" [required]="true" class="flex-1"></app-input-field>
+                  </div>
+                </div>
+              }
+
+              <!-- UPI Scanner Instructions -->
+              @if (paymentMethod() === 'upi') {
+                <div class="upi-instructions-box">
+                  <div class="upi-qr-placeholder">
+                    <!-- Dynamic simulated scan line in QR viewport -->
+                    <div class="upi-qr-scanner-viewport">
+                      <div class="upi-qr-laser" [class.scanning]="isProcessing()"></div>
+                      <span class="qr-code-symbol">📱 QR</span>
+                    </div>
+                  </div>
+                  <div class="upi-instructions-text">
+                    <p><strong>Scan QR Code to Pay:</strong></p>
+                    <p>Once you click "Authorize Payment", scan the simulator QR code using any UPI app to complete the transaction.</p>
+                  </div>
+                </div>
+              }
+
+            </div>
+
+            <!-- Submit Button (Gateway Simulator loader) -->
+            <button 
+              type="submit" 
+              class="btn-submit-pay"
+              [disabled]="isProcessing() || !name() || !email() || !address()">
+              @if (isProcessing()) {
+                <span class="spinner"></span> Authorizing with Gateway...
+              } @else {
+                Pay ${{ cart.discountedTotal }} Now
+              }
+            </button>
+
+          </form>
+        </div>
+
+        <!-- Right Panel: Order Checkout Summary -->
+        <div class="checkout-summary-pane">
+          <div class="checkout-summary-card">
+            <h3>Items Summary</h3>
+            
+            <div class="summary-items-list">
+              @for (item of cart.products; track item.id) {
+                <div class="summary-item-row">
+                  <img [src]="item.thumbnail" [alt]="item.title" class="summary-item-thumb" />
+                  <div class="summary-item-info">
+                    <h4>{{ item.title }}</h4>
+                    <span class="summary-item-qty">Qty: {{ item.quantity }}</span>
+                  </div>
+                  <span class="summary-item-price">${{ item.total }}</span>
+                </div>
+              }
+            </div>
+
+            <div class="summary-pricing-rows">
+              <div class="pricing-row">
+                <span>Subtotal</span>
+                <span>${{ cart.total }}</span>
+              </div>
+              <div class="pricing-row promo-discount">
+                <span>Club Discount</span>
+                <span>-${{ (cart.total * 0.1) | number:'1.2-2' }}</span>
+              </div>
+              <div class="pricing-row grand-total">
+                <span>Total Payable</span>
+                <span class="grand-total-val">${{ cart.discountedTotal }}</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    }
+
+  }
+
+</div>
